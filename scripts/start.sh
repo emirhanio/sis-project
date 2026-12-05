@@ -63,7 +63,18 @@ start_db() {
         log "Container ${DB_CONTAINER} created from ${db_image}."
     fi
 }
-wait_for_db()    { log "TODO (Week 2): wait for database with pg_isready"; }
+wait_for_db() {
+    local retries=30
+    log "Waiting for PostgreSQL to be ready..."
+    until docker exec "${DB_CONTAINER}" pg_isready -h localhost -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" >/dev/null 2>&1; do
+        retries=$((retries - 1))
+        if [[ ${retries} -le 0 ]]; then
+            fail "PostgreSQL did not become ready in 30 seconds."
+        fi
+        sleep 1
+    done
+    log "PostgreSQL is ready."
+}
 build_app()      { log "TODO (Week 2): build image ${APP_IMAGE}:${APP_TAG}"; }
 run_app()        { log "TODO (Week 2): run container ${APP_CONTAINER}"; }
 
