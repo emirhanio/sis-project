@@ -75,7 +75,13 @@ wait_for_db() {
     done
     log "PostgreSQL is ready."
 }
-build_app()      { log "TODO (Week 2): build image ${APP_IMAGE}:${APP_TAG}"; }
+image_ref() { printf '%s/%s:%s' "${DOCKERHUB_USER}" "${APP_IMAGE}" "${APP_TAG}"; }
+
+build_app() {
+    log "Building image $(image_ref)..."
+    docker build -t "$(image_ref)" "${PROJECT_ROOT}"
+    log "Image $(image_ref) is ready."
+}
 run_app()        { log "TODO (Week 2): run container ${APP_CONTAINER}"; }
 
 main() {
