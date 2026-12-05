@@ -43,7 +43,26 @@ create_volume() {
         log "Volume ${VOLUME_NAME} created."
     fi
 }
-start_db()       { log "TODO (Week 2): start PostgreSQL container ${DB_CONTAINER}"; }
+start_db() {
+    local db_image="${DB_IMAGE:-postgres:latest}"
+
+    if [[ "$(docker inspect -f '{{.State.Running}}' "${DB_CONTAINER}" 2>/dev/null)" == "true" ]]; then
+        log "Container ${DB_CONTAINER} is already running."
+    elif docker container inspect "${DB_CONTAINER}" >/dev/null 2>&1; then
+        docker start "${DB_CONTAINER}" >/dev/null
+        log "Container ${DB_CONTAINER} started again."
+    else
+        docker run -d \
+            --name "${DB_CONTAINER}" \
+            --network "${NETWORK_NAME}" \
+            -v "${VOLUME_NAME}:/var/lib/postgresql" \
+            -e POSTGRES_USER="${POSTGRES_USER}" \
+            -e POSTGRES_PASSWORD="${POSTGRES_PASSWORD}" \
+            -e POSTGRES_DB="${POSTGRES_DB}" \
+            "${db_image}" >/dev/null
+        log "Container ${DB_CONTAINER} created from ${db_image}."
+    fi
+}
 wait_for_db()    { log "TODO (Week 2): wait for database with pg_isready"; }
 build_app()      { log "TODO (Week 2): build image ${APP_IMAGE}:${APP_TAG}"; }
 run_app()        { log "TODO (Week 2): run container ${APP_CONTAINER}"; }
