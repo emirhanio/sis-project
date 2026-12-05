@@ -26,8 +26,23 @@ load_env() {
     set +a
 }
 
-create_network() { log "TODO (Week 2): create network ${NETWORK_NAME}"; }
-create_volume()  { log "TODO (Week 2): create volume ${VOLUME_NAME}"; }
+create_network() {
+    if docker network inspect "${NETWORK_NAME}" >/dev/null 2>&1; then
+        log "Network ${NETWORK_NAME} already exists."
+    else
+        docker network create "${NETWORK_NAME}" >/dev/null
+        log "Network ${NETWORK_NAME} created."
+    fi
+}
+
+create_volume() {
+    if docker volume inspect "${VOLUME_NAME}" >/dev/null 2>&1; then
+        log "Volume ${VOLUME_NAME} already exists."
+    else
+        docker volume create "${VOLUME_NAME}" >/dev/null
+        log "Volume ${VOLUME_NAME} created."
+    fi
+}
 start_db()       { log "TODO (Week 2): start PostgreSQL container ${DB_CONTAINER}"; }
 wait_for_db()    { log "TODO (Week 2): wait for database with pg_isready"; }
 build_app()      { log "TODO (Week 2): build image ${APP_IMAGE}:${APP_TAG}"; }
