@@ -75,9 +75,27 @@ wait_for_db() {
     done
     log "PostgreSQL is ready."
 }
-build_app()      { log "TODO (Week 2): build image ${APP_IMAGE}:${APP_TAG}"; }
-run_app()        { log "TODO (Week 2): run container ${APP_CONTAINER}"; }
+image_ref() { printf '%s/%s:%s' "${DOCKERHUB_USER}" "${APP_IMAGE}" "${APP_TAG}"; }
 
+build_app() {
+    log "Building image $(image_ref)..."
+    docker build -t "$(image_ref)" "${PROJECT_ROOT}"
+    log "Image $(image_ref) is ready."
+}
+run_app() {
+    docker rm -f "${APP_CONTAINER}" >/dev/null 2>&1 || true
+    log "Running application container ${APP_CONTAINER}..."
+    docker run --rm \
+        --name "${APP_CONTAINER}" \
+        --network "${NETWORK_NAME}" \
+        -e DB_HOST="${DB_CONTAINER}" \
+        -e DB_PORT=5432 \
+        -e DB_NAME="${POSTGRES_DB}" \
+        -e DB_USER="${POSTGRES_USER}" \
+        -e DB_PASSWORD="${POSTGRES_PASSWORD}" \
+        "$(image_ref)" --help
+    log "Application container ran successfully."
+}
 main() {
     command -v docker >/dev/null 2>&1 || fail "docker is not installed"
     load_env
