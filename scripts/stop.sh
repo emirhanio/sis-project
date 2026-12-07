@@ -25,9 +25,27 @@ load_env() {
     source "${ENV_FILE}"
     set +a
 }
+stop_containers() {
+    local container
+    for container in "${APP_CONTAINER}" "${DB_CONTAINER}"; do
+        if docker container inspect "${container}" >/dev/null 2>&1; then
+            docker stop "${container}" >/dev/null
+            docker rm "${container}" >/dev/null
+            log "Container ${container} stopped and removed."
+        else
+            log "Container ${container} does not exist, skipping."
+        fi
+    done
+}
 
-stop_containers() { log "TODO (Week 2): stop and remove ${APP_CONTAINER} and ${DB_CONTAINER}"; }
-remove_network()  { log "TODO (Week 2): remove network ${NETWORK_NAME}"; }
+remove_network() {
+    if docker network inspect "${NETWORK_NAME}" >/dev/null 2>&1; then
+        docker network rm "${NETWORK_NAME}" >/dev/null
+        log "Network ${NETWORK_NAME} removed."
+    else
+        log "Network ${NETWORK_NAME} does not exist, skipping."
+    fi
+}
 
 main() {
     command -v docker >/dev/null 2>&1 || fail "docker is not installed"
