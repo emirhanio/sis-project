@@ -93,7 +93,7 @@ run_app() {
         -e DB_NAME="${POSTGRES_DB}" \
         -e DB_USER="${POSTGRES_USER}" \
         -e DB_PASSWORD="${POSTGRES_PASSWORD}" \
-        "$(image_ref)" --help
+        "$(image_ref)" list
     log "Application container ran successfully."
 }
 main() {

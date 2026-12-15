@@ -38,6 +38,10 @@ public:
     void updateStudent(int id, const StudentUpdate& update);
     void deleteStudent(int id);
 
+    // Deletes every student. Used by the integration tests.
+    void clearAll();
+
+
 private:
     pqxx::connection connection_;
 };

@@ -21,3 +21,19 @@ target_compile_options(sis_core PRIVATE -Wall -Wextra -Wpedantic)
 add_executable(sis src/main.cpp)
 target_link_libraries(sis PRIVATE sis_core)
 target_compile_options(sis PRIVATE -Wall -Wextra -Wpedantic)
+
+# Tests: cmake -DSIS_BUILD_TESTS=ON ...   (needs libgtest-dev)
+option(SIS_BUILD_TESTS "Build unit and integration tests" OFF)
+if(SIS_BUILD_TESTS)
+    enable_testing()
+    find_package(GTest REQUIRED)
+    include(GoogleTest)
+
+    add_executable(sis_tests
+        tests/test_validation.cpp
+        tests/test_database.cpp
+    )
+    target_link_libraries(sis_tests PRIVATE sis_core GTest::gtest_main)
+    target_compile_options(sis_tests PRIVATE -Wall -Wextra -Wpedantic)
+    gtest_discover_tests(sis_tests)
+endif()
