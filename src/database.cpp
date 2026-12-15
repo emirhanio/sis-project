@@ -93,3 +93,9 @@ void Database::deleteStudent(int id) {
     }
     tx.commit();
 }
+
+void Database::clearAll() {
+    pqxx::work tx(connection_);
+    tx.exec("DELETE FROM students");
+    tx.commit();
+}
