@@ -3,3 +3,4 @@ build/
 .env
 .git/
 *.log
+logs/
