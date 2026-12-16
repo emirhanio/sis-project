@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint:
+    name: Lint scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Make sure Docker Compose is not used
+        run: test ! -e docker-compose.yml && test ! -e docker-compose.yaml && test ! -e compose.yml && test ! -e compose.yaml
+
+      - name: Run shellcheck
+        run: shellcheck scripts/*.sh sis
+
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    needs: lint
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Build application image
+        run: docker build -t sis-project-app:ci .
+
+      - name: Smoke test the image
+        run: docker run --rm sis-project-app:ci --help
+
+      - name: Run unit and integration tests
+        run: ./scripts/test.sh
